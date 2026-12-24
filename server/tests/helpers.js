@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import app from '../src/app.js';
 import { connectDB } from '../src/config/db.js';
 import User from '../src/models/User.js';
+import { createToken } from '../src/utils/token.js';
 
 const TEST_DB = 'haastil-bites-test'; // never the real database
 
@@ -24,6 +25,17 @@ export async function stopTestServer() {
     await new Promise((resolve) => server.close(resolve));
   }
   await mongoose.disconnect();
+}
+
+// Saves a user directly and returns a login token for them.
+export async function createUserToken(role) {
+  const user = await User.create({
+    name: `Test ${role}`,
+    email: `${role}@example.com`,
+    passwordHash: 'not-used-in-these-tests',
+    role,
+  });
+  return createToken(user._id);
 }
 
 export async function request(method, path, { body, token } = {}) {
