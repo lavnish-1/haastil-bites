@@ -1,6 +1,7 @@
 import mongoose from 'mongoose';
 import app from '../src/app.js';
 import { connectDB } from '../src/config/db.js';
+import Order from '../src/models/Order.js';
 import User from '../src/models/User.js';
 import { createToken } from '../src/utils/token.js';
 
@@ -13,6 +14,7 @@ export async function startTestServer() {
   await connectDB(process.env.MONGO_URI, { dbName: TEST_DB });
   await mongoose.connection.dropDatabase();
   await User.syncIndexes(); // dropping the database also removed the unique email index
+  await Order.syncIndexes(); // ...and the order indexes
 
   await new Promise((resolve) => {
     server = app.listen(0, resolve); // 0 means any free port
@@ -28,10 +30,11 @@ export async function stopTestServer() {
 }
 
 // Saves a user directly and returns a login token for them.
-export async function createUserToken(role) {
+// Pass a different label to create more than one user with the same role.
+export async function createUserToken(role, label = role) {
   const user = await User.create({
-    name: `Test ${role}`,
-    email: `${role}@example.com`,
+    name: `Test ${label}`,
+    email: `${label}@example.com`,
     passwordHash: 'not-used-in-these-tests',
     role,
   });
