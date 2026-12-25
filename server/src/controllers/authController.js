@@ -32,7 +32,7 @@ export async function login(req, res) {
   const { email, password } = req.body;
   const user = await User.findOne({ email }).select('+passwordHash');
 
-  // Same message for both cases, so nobody can find out which emails are registered.
+  // Same message for both cases, so the login form does not reveal which part was wrong.
   if (!user || !(await bcrypt.compare(password, user.passwordHash))) {
     throw new HttpError(401, 'Wrong email or password');
   }
