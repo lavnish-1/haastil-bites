@@ -6,12 +6,17 @@ import MenuItem from '../src/models/MenuItem.js';
 import User from '../src/models/User.js';
 
 const starterMenu = [
-  { name: 'Plain Maggi', category: 'maggi', price: 30, stock: 20 },
-  { name: 'Cheese Maggi', category: 'maggi', price: 50, stock: 15 },
-  { name: 'Bread Omelette', category: 'snacks', price: 45, stock: 10 },
-  { name: 'Masala Chips', category: 'snacks', price: 20, stock: 25 },
-  { name: 'Hot Coffee', category: 'drinks', price: 25, stock: 20 },
+  { name: 'Plain Maggi', category: 'maggi', price: 20, stock: 20 },
+  { name: 'Plain Maggi with Onion', category: 'maggi', price: 25, stock: 20 },
+  { name: 'Cheese Maggi', category: 'maggi', price: 35, stock: 20 },
+  { name: 'Kurkure + Lays Mix Chaat', category: 'snacks', price: 50, stock: 20 },
+  { name: 'Bhelpuri', category: 'snacks', price: 59, stock: 20 },
+  { name: 'Coffee', category: 'drinks', price: 20, stock: 20 },
 ];
+
+// "npm run seed:replace" deletes the current menu and adds the one above.
+// Old orders are not affected, because each keeps its own copy of names and prices.
+const replaceMenu = process.argv.includes('--replace-menu');
 
 async function seedAdmin() {
   const email = process.env.ADMIN_EMAIL?.trim().toLowerCase();
@@ -31,6 +36,11 @@ async function seedAdmin() {
 }
 
 async function seedMenu() {
+  if (replaceMenu) {
+    await MenuItem.deleteMany();
+    console.log('Old menu removed');
+  }
+
   if ((await MenuItem.countDocuments()) > 0) {
     console.log('The menu already has items. Nothing changed.');
     return;
